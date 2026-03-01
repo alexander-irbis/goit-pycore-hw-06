@@ -62,29 +62,29 @@ class TestRecordFormatter:
         r = Record("John")
         r.add_phone("0501234567")
         fmt = RecordFormatter(r)
-        assert fmt.display() == "Contact: John | phones: (050) 123-4567"
+        assert fmt.display() == "Contact name: John | phones: (050) 123-4567"
 
     def test_display_de_with_phones(self):
         r = Record("John")
         r.add_phone("0501234567")
         fmt = RecordFormatter(r, lang=Lang.DE)
-        assert fmt.display() == "Kontakt: John | Telefone: 050 1234567"
+        assert fmt.display() == "Kontaktname: John | Telefone: 050 1234567"
 
     def test_display_uk_with_phones(self):
         r = Record("John")
         r.add_phone("0501234567")
         fmt = RecordFormatter(r, lang=Lang.UK)
-        assert fmt.display() == "Контакт: John | телефони: 050 123 45 67"
+        assert fmt.display() == "Контактне ім'я: John | телефони: 050 123 45 67"
 
     def test_display_no_phones(self):
         r = Record("John")
         fmt = RecordFormatter(r)
-        assert fmt.display() == "Contact: John"
+        assert fmt.display() == "Contact name: John"
 
     def test_display_no_phones_uk(self):
         r = Record("John")
         fmt = RecordFormatter(r, lang=Lang.UK)
-        assert fmt.display() == "Контакт: John"
+        assert fmt.display() == "Контактне ім'я: John"
 
     def test_multiple_phones_sorted(self):
         r = Record("John")
@@ -92,7 +92,7 @@ class TestRecordFormatter:
         r.add_phone("0501234567")
         fmt = RecordFormatter(r)
         result = fmt.display()
-        assert result == ("Contact: John | phones: (050) 123-4567; (050) 987-6543")
+        assert result == "Contact name: John | phones: (050) 123-4567; (050) 987-6543"
 
     def test_str_with_color(self):
         r = Record("John")
@@ -133,8 +133,8 @@ class TestBookFormatter:
         book.add_record(r2)
         fmt = BookFormatter(book)
         lines = fmt.display().split("\n")
-        assert lines[0].startswith("Contact: Alice")
-        assert lines[1].startswith("Contact: Bob")
+        assert lines[0].startswith("Contact name: Alice")
+        assert lines[1].startswith("Contact name: Bob")
 
     def test_display_sorted_uk(self):
         book = AddressBook()
@@ -146,8 +146,8 @@ class TestBookFormatter:
         book.add_record(r2)
         fmt = BookFormatter(book, lang=Lang.UK)
         lines = fmt.display().split("\n")
-        assert lines[0].startswith("Контакт: Alice")
-        assert lines[1].startswith("Контакт: Bob")
+        assert lines[0].startswith("Контактне ім'я: Alice")
+        assert lines[1].startswith("Контактне ім'я: Bob")
 
     def test_str_with_color(self):
         book = AddressBook()

@@ -30,9 +30,9 @@ class PhoneFormatter(ShellFormatter):
 
 
 _RECORD_LABELS: dict[Lang, tuple[str, str]] = {
-    Lang.EN: ("Contact", "phones"),
-    Lang.DE: ("Kontakt", "Telefone"),
-    Lang.UK: ("Контакт", "телефони"),
+    Lang.EN: ("Contact name", "phones"),
+    Lang.DE: ("Kontaktname", "Telefone"),
+    Lang.UK: ("Контактне ім'я", "телефони"),
 }
 
 
