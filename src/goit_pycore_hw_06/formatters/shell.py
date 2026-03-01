@@ -27,6 +27,8 @@ class PhoneFormatter(ShellFormatter):
                 return f"{d[:3]} {d[3:]}"
             case Lang.UK:
                 return f"{d[:3]} {d[3:6]} {d[6:8]} {d[8:]}"
+            case _:  # pragma: no cover
+                raise ValueError(f"Unsupported language: {self._lang}")
 
 
 _RECORD_LABELS: dict[Lang, tuple[str, str]] = {
