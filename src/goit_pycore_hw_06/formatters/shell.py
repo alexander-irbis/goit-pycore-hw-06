@@ -1,12 +1,12 @@
 from ..address_book import AddressBook
 from ..fields import Name, Phone
 from ..record import Record
-from .base import ShellFormatter
+from .base import Lang, ShellFormatter
 
 
 class NameFormatter(ShellFormatter):
-    def __init__(self, name: Name, *, color: str = "") -> None:
-        super().__init__(color=color)
+    def __init__(self, name: Name, *, color: str = "", lang: Lang = Lang.EN) -> None:
+        super().__init__(color=color, lang=lang)
         self._name = name
 
     def display(self) -> str:
@@ -14,37 +14,66 @@ class NameFormatter(ShellFormatter):
 
 
 class PhoneFormatter(ShellFormatter):
-    def __init__(self, phone: Phone, *, color: str = "") -> None:
-        super().__init__(color=color)
+    def __init__(self, phone: Phone, *, color: str = "", lang: Lang = Lang.EN) -> None:
+        super().__init__(color=color, lang=lang)
         self._phone = phone
 
     def display(self) -> str:
-        return self._phone.value
+        d = self._phone.value
+        match self._lang:
+            case Lang.EN:
+                return f"({d[:3]}) {d[3:6]}-{d[6:]}"
+            case Lang.DE:
+                return f"{d[:3]} {d[3:]}"
+            case Lang.UK:
+                return f"{d[:3]} {d[3:6]} {d[6:8]} {d[8:]}"
+
+
+_RECORD_LABELS: dict[Lang, tuple[str, str]] = {
+    Lang.EN: ("Contact", "phones"),
+    Lang.DE: ("Kontakt", "Telefone"),
+    Lang.UK: ("Контакт", "телефони"),
+}
 
 
 class RecordFormatter(ShellFormatter):
-    def __init__(self, record: Record, *, color: str = "") -> None:
-        super().__init__(color=color)
+    def __init__(
+        self, record: Record, *, color: str = "", lang: Lang = Lang.EN
+    ) -> None:
+        super().__init__(color=color, lang=lang)
         self._record = record
 
     def display(self) -> str:
-        phones = "; ".join(sorted(p.value for p in self._record.phones))
+        contact_label, phones_label = _RECORD_LABELS[self._lang]
         name = self._record.name.value
+        phones = "; ".join(
+            PhoneFormatter(p, lang=self._lang).display()
+            for p in sorted(self._record.phones, key=lambda p: p.value)
+        )
         if phones:
-            return f"{name}: {phones}"
-        return name
+            return f"{contact_label}: {name} | {phones_label}: {phones}"
+        return f"{contact_label}: {name}"
+
+
+_EMPTY_LABELS: dict[Lang, str] = {
+    Lang.EN: "(empty)",
+    Lang.DE: "(leer)",
+    Lang.UK: "(порожньо)",
+}
 
 
 class BookFormatter(ShellFormatter):
-    def __init__(self, book: AddressBook, *, color: str = "") -> None:
-        super().__init__(color=color)
+    def __init__(
+        self, book: AddressBook, *, color: str = "", lang: Lang = Lang.EN
+    ) -> None:
+        super().__init__(color=color, lang=lang)
         self._book = book
 
     def display(self) -> str:
         if not self._book:
-            return "(empty)"
+            return _EMPTY_LABELS[self._lang]
         lines = []
         for record in self._book:
-            fmt = RecordFormatter(record)
+            fmt = RecordFormatter(record, lang=self._lang)
             lines.append(fmt.display())
         return "\n".join(sorted(lines))

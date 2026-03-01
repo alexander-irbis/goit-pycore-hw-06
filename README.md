@@ -60,8 +60,9 @@ that optionally wraps the output in ANSI color codes:
 
 ```python
 class ShellFormatter(ABC):
-    def __init__(self, *, color: str = ""):
+    def __init__(self, *, color: str = "", lang: Lang = Lang.EN):
         self._color = color
+        self._lang = lang
 
     @abstractmethod
     def display(self) -> str: ...
@@ -75,6 +76,43 @@ class ShellFormatter(ABC):
 
 This separation keeps the domain testable and reusable — a different consumer
 (web, API, TUI) would add its own formatter without touching the domain.
+
+### Why `__str__` is not enough for formatting
+
+`__str__` takes no parameters.  It can only return one fixed representation of
+the object.  But real-world formatting depends on context:
+
+- **Phone numbers** are grouped differently by locale:
+  `(050) 123-4567` (EN) vs `050 1234567` (DE) vs `050 123 45 67` (UK).
+- **Currencies and numbers** use different decimal/thousands separators:
+  `1,234.56` (EN) vs `1.234,56` (DE) vs `1 234,56` (UK).
+- **Dates** vary by locale (`03/01/2026` vs `01.03.2026`) *and* by timezone.
+- **Labels and text** need translation.
+
+If `__str__` is the only display mechanism, the object must somehow know
+the current locale, timezone, and color preferences.  This leads to one of
+two architectures — both bad:
+
+1. **Global/thread-local state** (e.g. `locale.setlocale()`).  Works for
+   single-user CLI tools, breaks in multi-user environments: a web server
+   handling concurrent requests from users in different locales cannot use
+   a process-wide setting.
+
+2. **Stuffing context into the object** (`Phone(value, lang=...,
+   color=...)`).  Mixes domain data with presentation concerns.  The same
+   phone number would need different object instances for different display
+   contexts, defeating the purpose of a value object.
+
+Formatter objects solve this cleanly: the domain stays context-free, and each
+formatter carries its own `lang` and `color`.  Two formatters can render the
+same `Phone` in two different locales simultaneously — no global state, no
+mutation, fully testable:
+
+```python
+phone = Phone("0501234567")
+print(PhoneFormatter(phone, lang=Lang.EN))  # (050) 123-4567
+print(PhoneFormatter(phone, lang=Lang.UK))  # 050 123 45 67
+```
 
 ### Why `__repr__` stays in domain
 
