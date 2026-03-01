@@ -19,7 +19,7 @@ class Name:
 
     @property
     def normalized(self) -> str:
-        return self._value.lower()
+        return Name.normalize(self._value)
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, Name):
@@ -28,6 +28,11 @@ class Name:
 
     def __hash__(self) -> int:
         return hash(self.normalized)
+
+    @staticmethod
+    def normalize(raw: str) -> str:
+        """Normalize a raw name string for case-insensitive lookups."""
+        return raw.strip().casefold()
 
     def __repr__(self) -> str:
         return f"Name({self._value!r})"

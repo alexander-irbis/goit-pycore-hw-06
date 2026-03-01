@@ -1,5 +1,6 @@
 from collections.abc import Iterator
 
+from .fields import Name
 from .record import Record
 
 
@@ -19,10 +20,10 @@ class AddressBook:
         self._records[key] = record
 
     def find(self, name: str) -> Record | None:
-        return self._records.get(name.strip().lower())
+        return self._records.get(Name.normalize(name))
 
     def delete(self, name: str) -> None:
-        key = name.strip().lower()
+        key = Name.normalize(name)
         if key not in self._records:
             raise KeyError(f"Record {name!r} not found")
         del self._records[key]
