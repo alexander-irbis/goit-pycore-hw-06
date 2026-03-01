@@ -35,9 +35,8 @@ class Record:
 
     def find_phone(self, phone: str) -> Phone | None:
         target = Phone(phone)
-        for p in self._phones:
-            if p == target:
-                return p
+        if target in self._phones:
+            return target
         return None
 
     def __repr__(self) -> str:

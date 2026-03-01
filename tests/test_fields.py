@@ -41,6 +41,12 @@ class TestName:
     def test_repr(self):
         assert repr(Name("John")) == "Name('John')"
 
+    def test_normalize_strips_and_casefolds(self):
+        assert Name.normalize("  John Doe  ") == "john doe"
+
+    def test_normalize_casefold_vs_lower(self):
+        assert Name.normalize("Straße") == "strasse"
+
 
 class TestPhone:
     def test_valid_10_digits(self):
