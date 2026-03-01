@@ -86,6 +86,22 @@ introspection, not presentation — it belongs with the object itself.
 in the terminal?").  That decision depends on the output medium, so it lives in
 the formatter layer.
 
+### Why AddressBook uses composition, not `UserDict`
+
+`AddressBook` wraps a private `dict` instead of inheriting from `UserDict`.
+Inheriting from `UserDict` would expose the full dict API (`__setitem__`,
+`pop`, `update`, `clear`, etc.), allowing callers to bypass the aggregate's
+validation — duplicate checks and name normalization.
+
+Overriding every mutating method to restore invariants defeats the purpose of
+inheritance: the "free" methods become a liability, not a benefit.  With
+composition, `AddressBook` exposes only the operations that make domain sense
+(`add_record`, `find`, `delete`, iteration) and the internal `dict` remains
+inaccessible.  The aggregate controls its boundary.
+
+`UserDict` is a good fit for general-purpose collection utilities.  For a
+domain aggregate with rules, composition is the right choice.
+
 ### Dependency direction
 
 ```
