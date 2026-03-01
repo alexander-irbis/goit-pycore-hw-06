@@ -5,7 +5,6 @@ __pycache__/
 # Virtual environments
 .venv/
 venv/
-.python-version
 
 # Test / coverage artifacts
 .pytest_cache/
@@ -22,9 +21,6 @@ htmlcov/
 build/
 dist/
 *.egg-info/
-
-# uv
-uv.lock
 
 # OS / IDE
 .DS_Store
